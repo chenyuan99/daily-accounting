@@ -1,7 +1,6 @@
 from pathlib import Path
 import os
 import json
-import django_heroku
 import dj_database_url
 from dotenv import load_dotenv
 
@@ -18,6 +17,8 @@ SECRET_KEY = os.getenv('DJANGO_SECRET_KEY', "9=kq$9byi(&1#^*m@xm_t6=2+@@ny@g+a%c
 DEBUG = os.getenv('DJANGO_DEBUG', 'True').lower() == 'true'
 
 ALLOWED_HOSTS = os.getenv('DJANGO_ALLOWED_HOSTS', '*').split(',')
+
+CSRF_TRUSTED_ORIGINS = os.getenv('CSRF_TRUSTED_ORIGINS', 'https://*.railway.app').split(',')
 
 # Cloudinary settings
 import cloudinary
@@ -154,6 +155,5 @@ STATIC_ROOT = os.path.join(BASE_DIR, 'static')
 STATICFILES_STORAGE = "whitenoise.storage.CompressedManifestStaticFilesStorage"
 
 # STATICFILES_DIRS = [os.path.join(BASE_DIR, "static")]
-django_heroku.settings(locals())
 IMPORT_EXPORT_USE_TRANSACTIONS = True
 CRISPY_TEMPLATE_PACK = 'bootstrap4'
