@@ -39,6 +39,10 @@ python manage.py runserver
 
 ## Docker Deployment
 
+The image collects static files during the build. At startup it runs database
+migrations, then starts Gunicorn on `PORT` (default `8000`). If migrations
+fail, the container exits before serving requests.
+
 1. Build the Docker image:
 ```bash
 docker build -t yuan-accounting .
@@ -54,6 +58,15 @@ Or using docker-compose:
 docker-compose up -d
 ```
 
+## Railway Deployment
+
+Railway uses the Dockerfile and its default startup command. Leave the custom
+start command blank. Set `DATABASE_URL` to the PostgreSQL connection URL,
+set a unique `DJANGO_SECRET_KEY`, and set `DJANGO_DEBUG=False`.
+Include the app hostname and `healthcheck.railway.app` in
+`DJANGO_ALLOWED_HOSTS`, separated by a comma. Set `CSRF_TRUSTED_ORIGINS` to
+the app's HTTPS origin. Railway checks `/health/` on the assigned port.
+
 ## Heroku Deployment
 
 1. Install Heroku CLI and login:
@@ -68,9 +81,9 @@ heroku create your-app-name
 
 3. Set environment variables:
 ```bash
-heroku config:set SECRET_KEY=your_secret_key
-heroku config:set DEBUG=False
-heroku config:set ALLOWED_HOSTS=your-app-name.herokuapp.com
+heroku config:set DJANGO_SECRET_KEY=your_secret_key
+heroku config:set DJANGO_DEBUG=False
+heroku config:set DJANGO_ALLOWED_HOSTS=your-app-name.herokuapp.com
 ```
 
 4. Deploy:
@@ -78,10 +91,7 @@ heroku config:set ALLOWED_HOSTS=your-app-name.herokuapp.com
 git push heroku main
 ```
 
-5. Run migrations:
-```bash
-heroku run python manage.py migrate
-```
+The Procfile runs migrations automatically during the release phase.
 
 ## AWS Elastic Beanstalk Deployment
 

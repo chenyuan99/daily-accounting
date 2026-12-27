@@ -63,7 +63,7 @@ Views use manual `if request.user.is_authenticated` checks rather than the `@log
 
 ### Static Files
 
-WhiteNoise (`CompressedManifestStaticFilesStorage`) serves static files. `STATIC_ROOT` is the repo-root `static/` directory. `collectstatic` must run before the first request in production — the Railway startup command handles this automatically.
+WhiteNoise (`CompressedManifestStaticFilesStorage`) serves static files. `STATIC_ROOT` is the repo-root `static/` directory. `collectstatic` must run before the first request in production — the Docker build handles this automatically.
 
 ## Environment Variables
 
@@ -80,4 +80,4 @@ See `.env.example` for the full list. Key ones:
 
 ## Deployment
 
-Railway deployment is configured via `railway.toml` (Dockerfile builder). The startup command runs `migrate → collectstatic → gunicorn` in sequence. `Procfile` is the fallback for other Procfile-based platforms and also binds to `$PORT`.
+Railway deployment is configured via `railway.toml` (Dockerfile builder). The image runs migrations before starting Gunicorn on `$PORT` (default 8000). Railway checks `/health/`. Procfile-based platforms run migrations in the release phase.
